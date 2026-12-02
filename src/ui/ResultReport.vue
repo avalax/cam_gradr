@@ -108,8 +108,8 @@ const tiles = computed(() =>
         "
       >
         <div class="flex h-5 overflow-hidden rounded">
-          <span class="flex-1" :style="{ background: tile.referenceCss }"></span>
           <span class="flex-1" :style="{ background: tile.cameraCss }"></span>
+          <span class="flex-1" :style="{ background: tile.referenceCss }"></span>
           <span class="flex-1" :style="{ background: tile.correctedCss }"></span>
         </div>
         <span class="mt-1 block">{{

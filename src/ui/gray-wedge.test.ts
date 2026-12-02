@@ -27,8 +27,24 @@ const RED_LIFT: ColorModel = {
 const REFERENCE = { name: 'Test', patches: { '1D': [90, 0, 0] as const } };
 
 describe('wedgeRows', () => {
-  it('returns no gray wedge without a model', () => {
-    expect(wedgeRows({ '1D': [0.5, 0.5, 0.5] }, null, REFERENCE, 1)).toEqual([]);
+  it('shows without a model what is known: the target, and the camera where it is measured', () => {
+    const reference = {
+      name: 'Test',
+      patches: { '1D': [90, 0, 0] as const, '2D': [20, 0, 0] as const },
+    };
+    // 2D is measured and lighter than the target of 1D; 1D only has its target.
+    const rows = wedgeRows({ '2D': [0.95, 0.95, 0.95] }, null, reference, 1);
+    expect(rows).toEqual([
+      {
+        id: '2D',
+        target: cssColor(labToSrgb([20, 0, 0])),
+        camera: 'rgb(242, 242, 242)',
+        corrected: null,
+      },
+      { id: '1D', target: cssColor(labToSrgb([90, 0, 0])), camera: null, corrected: null },
+    ]);
+    // Without a set and a measurement there is nothing to show.
+    expect(wedgeRows({}, null, null, 1)).toEqual([]);
   });
 
   it('takes only measured neutral patches and sorts them from light to dark', () => {
@@ -80,8 +96,24 @@ describe('colorCards', () => {
     ),
   );
 
-  it('returns nothing without a model', () => {
-    expect(colorCards(measured, null, null, 1)).toEqual([]);
+  it('shows without a model the targets of the active set, nothing corrected', () => {
+    const reference = {
+      name: 'Test',
+      patches: { '1A': [50, 20, 10] as const, '1F': [60, 0, 30] as const },
+    };
+    const cards = colorCards({}, null, reference, 1);
+    expect(cards).toEqual([
+      [{ id: '1A', target: cssColor(labToSrgb([50, 20, 10])), camera: null, corrected: null }],
+      [{ id: '1F', target: cssColor(labToSrgb([60, 0, 30])), camera: null, corrected: null }],
+    ]);
+    expect(colorCards({}, null, null, 1)).toEqual([]);
+    // A measurement without a correction (it failed): the camera, still nothing corrected.
+    expect(colorCards(measured, null, null, 1)[0]?.[0]).toEqual({
+      id: '1A',
+      target: null,
+      camera: 'rgb(102, 102, 102)',
+      corrected: null,
+    });
   });
 
   it('returns the colored patches per card in card order and omits neutral patches', () => {

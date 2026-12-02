@@ -1,6 +1,7 @@
 import { codeLuma } from '../chart/exposure';
 import { NEUTRAL_IDS, colorLayout } from '../chart/layouts';
 import type { Measurements } from '../chart/measure';
+import type { Rgb } from '../chart/types';
 import { labToSrgb } from '../color/lab';
 import type { ReferenceSet } from '../reference/reference';
 import { applyColorModel, targetLab } from '../solve/fit';
@@ -11,57 +12,76 @@ import { formatDecimal, formatSigned } from '../lang/format';
 
 import { cssColor } from './color-css';
 
-// A neutral patch in the gray wedge: target color (if there is a reference set), camera color and
-// color after the correction.
+// A patch in the tiles: target color (if there is a reference set), camera color (once measured) and
+// color after the correction (once there is one). A missing color leaves its strip empty.
 export interface WedgeRow {
   id: string;
   target: string | null;
-  camera: string;
-  corrected: string;
+  camera: string | null;
+  corrected: string | null;
 }
 
-// The target is shown as the report measures it (targetLab with `exposureGain` from the fit report):
-// at the exposure of the shot, as the correction keeps that exposure, and within the sRGB gamut.
+// A row with the value that sorts the gray wedge: the camera value, without a measurement the target.
+interface Patch {
+  row: WedgeRow;
+  luma: number;
+}
+
+// With a correction only measured patches count. Without one the tiles show what is known already:
+// the target of the active set, and the camera where it is measured. The target is shown as the
+// report measures it (targetLab with `exposureGain` from the fit report): at the exposure of the shot,
+// as the correction keeps that exposure, and within the sRGB gamut.
 function patchRow(
   id: string,
   measurements: Measurements,
-  model: ColorModel,
+  model: ColorModel | null,
   reference: ReferenceSet | null,
   exposureGain: number,
-): WedgeRow | null {
+): Patch | null {
   const measured = measurements[id];
-  if (measured === undefined) {
+  const lab = reference?.patches[id];
+  const target = lab === undefined ? null : labToSrgb(targetLab(lab, exposureGain));
+  const sample = measured ?? target;
+  if (sample === null || (model !== null && measured === undefined)) {
     return null;
   }
-  const lab = reference?.patches[id];
   return {
-    id,
-    target: lab === undefined ? null : cssColor(labToSrgb(targetLab(lab, exposureGain))),
-    camera: cssColor(measured),
-    corrected: cssColor(applyColorModel(model, measured)),
+    luma: codeLuma(sample),
+    row: {
+      id,
+      target: target === null ? null : cssColor(target),
+      ...cameraColors(measured, model),
+    },
   };
 }
 
-// The measured neutral patches of the color cards from light to dark (by camera value). Without
-// a correction model there is no gray wedge.
+// Camera and corrected color of a patch, once it is measured and once there is a correction.
+function cameraColors(
+  measured: Rgb | undefined,
+  model: ColorModel | null,
+): Pick<WedgeRow, 'camera' | 'corrected'> {
+  if (measured === undefined) {
+    return { camera: null, corrected: null };
+  }
+  return {
+    camera: cssColor(measured),
+    corrected: model === null ? null : cssColor(applyColorModel(model, measured)),
+  };
+}
+
+// The neutral patches of the color cards from light to dark (by camera value, without a measurement
+// by target).
 export function wedgeRows(
   measurements: Measurements,
   model: ColorModel | null,
   reference: ReferenceSet | null,
   exposureGain: number,
 ): WedgeRow[] {
-  if (model === null) {
-    return [];
-  }
-  const rows: { luma: number; row: WedgeRow }[] = [];
-  for (const id of NEUTRAL_IDS) {
-    const row = patchRow(id, measurements, model, reference, exposureGain);
-    const measured = measurements[id];
-    if (row !== null && measured !== undefined) {
-      rows.push({ luma: codeLuma(measured), row });
-    }
-  }
-  return rows.toSorted((first, second) => second.luma - first.luma).map(({ row }) => row);
+  return [...NEUTRAL_IDS]
+    .map((id) => patchRow(id, measurements, model, reference, exposureGain))
+    .filter((patch) => patch !== null)
+    .toSorted((first, second) => second.luma - first.luma)
+    .map(({ row }) => row);
 }
 
 // Patch IDs like "3F" (row 3, column F): sorted row by row from A to H on the card.
@@ -69,17 +89,14 @@ export function byRowThenColumn(a: string, b: string): number {
   return Number(a.slice(0, -1)) - Number(b.slice(0, -1)) || a.slice(-1).localeCompare(b.slice(-1));
 }
 
-// The chromatic patches per card in card order; only measured patches, without a correction model
-// nothing. Cards without measured chromatic patches are missing.
+// The chromatic patches per card in card order, as patchRow takes them. Cards without such patches
+// are missing.
 export function colorCards(
   measurements: Measurements,
   model: ColorModel | null,
   reference: ReferenceSet | null,
   exposureGain: number,
 ): WedgeRow[][] {
-  if (model === null) {
-    return [];
-  }
   return colorLayout.cards
     .map((card) =>
       card.patches
@@ -87,7 +104,8 @@ export function colorCards(
         .filter((id) => !NEUTRAL_IDS.has(id))
         .toSorted(byRowThenColumn)
         .map((id) => patchRow(id, measurements, model, reference, exposureGain))
-        .filter((row) => row !== null),
+        .filter((patch) => patch !== null)
+        .map(({ row }) => row),
     )
     .filter((rows) => rows.length > 0);
 }

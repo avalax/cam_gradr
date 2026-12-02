@@ -2,8 +2,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
+import { labToSrgb } from '../color/lab';
 import { syntheticFit } from '../test-support/synthetic-camera';
 
+import { cssColor } from './color-css';
 import ResultReport from './ResultReport.vue';
 
 const result = syntheticFit();
@@ -40,6 +42,14 @@ describe('ResultReport', () => {
     for (const swatch of tile.findAll('span[style]')) {
       expect(swatch.attributes('style')).toMatch(/background: rgb\(\d+, \d+, \d+\)/);
     }
+    // Camera, target, corrected: the target between the two colors it is compared with, as in the
+    // preview.
+    const patch = result.report.patches.find((entry) => entry.id === '3A');
+    const [camera, target] = tile.findAll('span[style]');
+    expect(camera?.attributes('style')).toContain(cssColor(patch?.measured ?? [0, 0, 0]));
+    expect(target?.attributes('style')).toContain(
+      cssColor(labToSrgb(patch?.reference ?? [0, 0, 0])),
+    );
   });
 
   it('warns about compressed highlights only when neutral patches are indistinguishable', async () => {
