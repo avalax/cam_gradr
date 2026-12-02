@@ -39,9 +39,11 @@ Everything runs in your browser. Images and measurements never leave your comput
    it for each patch).
 4. **Preview: check the result.** The camera image on the left and the corrected image on the right
    of a divider that you drag or move with the arrow keys; with the camera off it shows the still image
-   of the color cards. The side column shows each colored patch as target, camera and corrected and
+   of the color cards. The side column shows each colored patch as camera, target and corrected and
    names the largest deviations; switched to the grays it shows the gray patches the same way, from light
-   to dark, and how shadows, midtones and highlights change. The camera icon at the top right of the image takes a still image to check the
+   to dark, and how shadows, midtones and highlights change. Hover a patch, or an entry of the largest
+   deviations, to see it large beside the column, with the deviation before and after under its
+   edges. Without a correction the column already shows the targets of the chosen reference set. The camera icon at the top right of the image takes a still image to check the
    correction on a steady image; in the card tabs the same corner holds the trash icon.
    Below the image you can lay a **look LUT** over the correction, a ready-made `.cube` file such as a
    cinema look: without one the field itself imports it, after that the last entry of its list (several

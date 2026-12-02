@@ -13,7 +13,7 @@
   "gray18": "Graukarte 18 %",
   "grayRow": "{name}: {before} → {after}",
   "grayWarning": "Die Abweichung ist groß. Möglicherweise haben sich Licht oder die Automatik der Kamera zwischen den Aufnahmen der Graukarten und der Farbkarten geändert, oder die Nennwerte der Graukarten stimmen nicht genau.",
-  "tileHelp": "Je Feld: links Soll-Farbe, Mitte Kamera, rechts korrigiert. Unter dem Feld steht die Abweichung vorher → nachher (ΔE2000, unter etwa 2 kaum sichtbar).",
+  "tileHelp": "Je Feld: links Kamera, Mitte Soll-Farbe, rechts korrigiert. Unter dem Feld steht die Abweichung vorher → nachher (ΔE2000, unter etwa 2 kaum sichtbar).",
   "tileTitle": "{id}: ΔE {before} → {after}",
   "tileLabel": "{id}: {before} → {after}"
 }

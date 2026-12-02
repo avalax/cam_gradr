@@ -83,6 +83,16 @@ test.describe('Preview', () => {
     await app.openTab('Vorschau');
     await expectSplitImage(app);
 
+    // An entry of the largest deviations opens the loupe of its patch over the image, left of the
+    // column, which clips its own content.
+    await app.page.locator('[data-worst]').first().hover();
+    const loupe = await app.page.getByTestId('patch-loupe').boundingBox();
+    const column = await app.page.getByTestId('preview-side').boundingBox();
+    expect((loupe?.x ?? 0) + (loupe?.width ?? 0)).toBeLessThanOrEqual(column?.x ?? 0);
+    expect(loupe?.width).toBeGreaterThan(200);
+    await app.page.mouse.move(0, 0);
+    await expect(app.page.getByTestId('patch-loupe')).toBeHidden();
+
     // The frame around the tabs keeps the height of the preview on every tab: the card tabs keep the
     // room of its look bar free under their image, the export copies the preview.
     const frame = await app.panelHeight();

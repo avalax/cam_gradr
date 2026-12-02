@@ -39,6 +39,9 @@ import {
 } from './image-size';
 import ImageCornerButton from './ImageCornerButton.vue';
 import ImageMessages from './ImageMessages.vue';
+import { loupePlace } from './loupe-place';
+import type { LoupePlace } from './loupe-place';
+import PatchLoupe from './PatchLoupe.vue';
 import { usePreviewArea } from './preview-area';
 import { previewSides } from './preview-sides';
 import StageLabel from './StageLabel.vue';
@@ -76,18 +79,17 @@ const view = ref<View>('colors');
 const exposureGain = computed(() => result.value?.report.exposureGain ?? 1);
 // The targets come from the set the correction was fitted with; while that set is missing (a
 // correction loaded from a project) the tiles and the wedge show no targets rather than another
-// set's.
-const fittedReference = computed(() =>
-  selected.value?.name === referenceName.value ? selected.value : null,
-);
+// set's. Without a correction they show the targets of the active set, the other strips empty.
+const fittedReference = computed(() => {
+  if (model.value === null) {
+    return selected.value;
+  }
+  return selected.value?.name === referenceName.value ? selected.value : null;
+});
 
-// Color grid from the measured chromatic patches and the patches with the largest residual error.
+// Color grid from the chromatic patches and the patches with the largest residual error.
 const tiles = computed(() =>
   colorCards(measurements.value, model.value, fittedReference.value, exposureGain.value),
-);
-// Both views split their tiles the same way.
-const tilesLegend = computed(() =>
-  t(fittedReference.value === null ? 'preview.tilesLegendNoTarget' : 'preview.tilesLegend'),
 );
 const worst = computed(() => (result.value === null ? [] : worstPatches(result.value.report)));
 
@@ -98,6 +100,51 @@ const rows = computed(() =>
 );
 const changes = computed(() => (model.value === null ? [] : zoneChanges(model.value)));
 const columns = computed(() => zoneColumns());
+
+// The patch the pointer is on, in the tiles or in the list of the largest deviations: the tiles ring
+// it and the loupe shows it beside the column, with its deviation from the report.
+const pointed = ref<{ id: string; place: LoupePlace } | null>(null);
+const marked = computed(() => pointed.value?.id ?? null);
+const imageRow = useTemplateRef<HTMLDivElement>('imageRow');
+
+function point(patch: { id: string; element: HTMLElement } | null): void {
+  if (patch === null) {
+    pointed.value = null;
+    return;
+  }
+  const frame = imageRow.value;
+  /* v8 ignore next 3 -- the row exists while its tiles can be pointed at */
+  if (frame === null) {
+    return;
+  }
+  const place = loupePlace(patch.element.getBoundingClientRect(), frame.getBoundingClientRect());
+  pointed.value = { id: patch.id, place };
+}
+
+function pointAt(id: string, event: PointerEvent): void {
+  point({ id, element: event.currentTarget as HTMLElement });
+}
+
+// The tiles of the other view are gone, and with them the patch under the pointer.
+function choose(next: View): void {
+  view.value = next;
+  pointed.value = null;
+}
+
+const loupe = computed(() => {
+  const current = pointed.value;
+  if (current === null) {
+    return null;
+  }
+  const shown = view.value === 'colors' ? tiles.value.flat() : rows.value;
+  const row = shown.find((entry) => entry.id === current.id);
+  if (row === undefined) {
+    return null;
+  }
+  const patch = result.value?.report.patches.find((entry) => entry.id === current.id);
+  const deviation = patch === undefined ? null : { before: patch.before, after: patch.after };
+  return { row, deviation, place: current.place };
+});
 
 const video = useTemplateRef<HTMLVideoElement>('video');
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
@@ -344,7 +391,7 @@ const splitModel = computed({
            same size everywhere. Image and column share the rows (subgrid): band, image and look bar.
            So the band of the column is as high as the band over the image and its foot as high as
            the look bar, in both appearances and also where the look bar takes two lines. -->
-      <div :class="[IMAGE_ROW, 'grid-rows-[auto_1fr_auto]']">
+      <div ref="imageRow" :class="[IMAGE_ROW, 'grid-rows-[auto_1fr_auto]']">
         <div
           data-testid="image-block"
           :class="[IMAGE_BLOCK, 'row-span-3 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid']"
@@ -460,9 +507,10 @@ const splitModel = computed({
           <LookBar v-if="showImage" />
         </div>
 
-        <!-- Without a correction the placeholder says what is missing; the column stays empty. Its
-             edge is an outline inside it rather than a border, so that it takes no room from the
-             rows it shares with the image. -->
+        <!-- Without a correction the placeholder says what is missing, and the column shows the
+             targets of the active set with the other strips empty. Its edge is an outline inside it
+             rather than a border, so that it takes no room from the rows it shares with the
+             image. -->
         <div
           class="row-span-3 grid grid-rows-subgrid overflow-hidden rounded-lg bg-zinc-50 text-zinc-800 outline-1 -outline-offset-1 outline-zinc-500"
           data-testid="preview-side"
@@ -474,7 +522,7 @@ const splitModel = computed({
             :selected="view"
             :aria-label="t('preview.viewLabel')"
             data-testid="preview-view"
-            @choose="view = $event"
+            @choose="choose"
           />
           <!-- The views take the height the image gives the column and scroll inside where they
                need more (the grays on a narrow window), so that the preview keeps the height of
@@ -485,7 +533,7 @@ const splitModel = computed({
               class="focus-ring-inset absolute inset-0 flex flex-col gap-2 overflow-y-auto p-2"
             >
               <div v-if="tiles.length > 0" class="min-h-24 flex-1">
-                <ColorTiles :cards="tiles" />
+                <ColorTiles :cards="tiles" :marked="marked" @point="point" />
               </div>
               <p
                 v-else-if="model !== null"
@@ -494,9 +542,8 @@ const splitModel = computed({
               >
                 {{ t('preview.emptyNoCards') }}
               </p>
-              <p v-if="tiles.length > 0" class="text-[10px] leading-snug text-zinc-500">
-                {{ tilesLegend }}
-              </p>
+              <!-- An entry under the pointer rings its patch in the grid and opens the loupe, as the
+                   patch itself does. -->
               <div
                 v-if="worst.length > 0"
                 class="text-[11px] leading-snug"
@@ -505,8 +552,14 @@ const splitModel = computed({
                 <p class="font-semibold">{{ t('preview.worstTitle') }}</p>
                 <p>
                   <template v-for="(patch, index) in worst" :key="patch.id">
-                    <template v-if="index > 0"> · </template>{{ patch.id }}
-                    {{ formatDecimal(patch.deviation) }}
+                    <template v-if="index > 0"> · </template>
+                    <span
+                      :class="{ underline: marked === patch.id }"
+                      :data-worst="patch.id"
+                      @pointerenter="pointAt(patch.id, $event)"
+                      @pointerleave="point(null)"
+                      >{{ patch.id }} {{ formatDecimal(patch.deviation) }}</span
+                    >
                   </template>
                 </p>
               </div>
@@ -516,7 +569,7 @@ const splitModel = computed({
               class="focus-ring-inset absolute inset-0 flex flex-col gap-2 overflow-y-auto p-2"
             >
               <div v-if="rows.length > 0" class="min-h-24 flex-1">
-                <ColorTiles :cards="[rows]" grays />
+                <ColorTiles :cards="[rows]" grays :marked="marked" @point="point" />
               </div>
               <p
                 v-else-if="model !== null"
@@ -524,9 +577,6 @@ const splitModel = computed({
                 data-testid="preview-side-empty"
               >
                 {{ t('preview.emptyNoCards') }}
-              </p>
-              <p v-if="rows.length > 0" class="text-[10px] leading-snug text-zinc-500">
-                {{ tilesLegend }}
               </p>
               <table
                 v-if="changes.length > 0"
@@ -580,6 +630,7 @@ const splitModel = computed({
             {{ summary }}
           </p>
         </div>
+        <PatchLoupe v-if="loupe !== null" v-bind="loupe" />
       </div>
     </div>
   </section>

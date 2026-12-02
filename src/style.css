@@ -91,6 +91,17 @@ body {
   }
 }
 
+/* A strip of a patch whose color is not there yet (no measurement, no correction): hatched, so that it
+   differs from a gray target. The loupe sets a lighter line for its dark surface. */
+@utility stripe-empty {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--stripe-line, var(--color-zinc-200)) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: inset 0 0 0 1px var(--stripe-line, var(--color-zinc-200));
+}
+
 /* Frame around the recognized cards: pulses while still searching, draws itself during the capture. */
 @theme {
   --animate-frame-pulse: frame-pulse 0.9s ease-in-out infinite;

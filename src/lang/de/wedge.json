@@ -1,7 +1,7 @@
 {
-  "grayAria": "Graustufen der Farbkarten: Soll, Kamera und nach der Korrektur",
+  "grayAria": "Graustufen der Farbkarten: Kamera, Soll und nach der Korrektur",
   "grayAriaNoTarget": "Graustufen der Farbkarten: Kamera und nach der Korrektur",
-  "tilesAria": "Farbfelder: Soll, Kamera und nach der Korrektur",
+  "tilesAria": "Farbfelder: Kamera, Soll und nach der Korrektur",
   "tilesAriaNoTarget": "Farbfelder: Kamera und nach der Korrektur",
   "deviationSummary": "Ø Abweichung {before} → {after}",
   "zones": {

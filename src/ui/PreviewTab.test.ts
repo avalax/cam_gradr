@@ -415,13 +415,63 @@ describe('PreviewTab', () => {
     const stripes = () =>
       new Set(wrapper.findAll('[data-stripe]').map((stripe) => stripe.attributes('data-stripe')));
     expect(stripes().has('target')).toBe(true);
-    expect(wrapper.text()).toContain('Jedes Feld: Soll, Kamera, korrigiert');
+    // The loupe names the strips; there is no legend under the tiles.
+    expect(wrapper.text()).not.toContain('Jedes Feld');
 
     // A correction loaded with a set that is missing here: no targets from the active set.
     useSolveStore().loadModel(syntheticFit().model, 'Fehlender Satz');
     await flushPromises();
     expect(stripes().has('target')).toBe(false);
-    expect(wrapper.text()).toContain('Jedes Feld: Kamera, korrigiert');
+  });
+
+  it('shows the patch under the pointer large beside the column, with its deviation', async () => {
+    const references = useReferenceStore();
+    await references.importChosen(chosenFile('mein.json', dummyReferenceJson('Mein Satz')));
+    useColorChartStore().measurements = measurements;
+    useSolveStore().compute({ measurements, reference: references.selected ?? reference });
+    const wrapper = mount(PreviewTab);
+    const tile = wrapper.get('[data-testid="color-tiles"] [data-patch="1A"]');
+    await tile.trigger('pointerenter');
+    const loupe = wrapper.get('[data-testid="patch-loupe"]');
+    expect(loupe.text()).toContain('Feld 1A');
+    expect(loupe.findAll('[data-edge]')).toHaveLength(2);
+    expect(tile.classes()).toContain('outline-white');
+
+    await wrapper.get('[data-testid="color-tiles"]').trigger('pointerleave');
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(false);
+    expect(tile.classes()).not.toContain('outline-white');
+  });
+
+  it('rings the patch of an entry of the largest deviations and opens its loupe', async () => {
+    computeModel();
+    useColorChartStore().measurements = measurements;
+    const wrapper = mount(PreviewTab);
+    const entry = wrapper.get('[data-testid="worst-patches"] [data-worst]');
+    const id = entry.attributes('data-worst') ?? '';
+    await entry.trigger('pointerenter');
+    expect(entry.classes()).toContain('underline');
+    expect(wrapper.get(`[data-patch="${id}"]`).classes()).toContain('outline-white');
+    expect(wrapper.get('[data-testid="patch-loupe"]').text()).toContain(`Feld ${id}`);
+    await entry.trigger('pointerleave');
+    expect(entry.classes()).not.toContain('underline');
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(false);
+  });
+
+  it('closes the loupe with the other view and when its patch is gone', async () => {
+    computeModel();
+    useColorChartStore().measurements = measurements;
+    const wrapper = mount(PreviewTab);
+    await wrapper.get('[data-testid="color-tiles"] [data-patch]').trigger('pointerenter');
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(true);
+    await wrapper.get('[data-testid="preview-view"] [data-option="grays"]').trigger('click');
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="gray-tiles"] [data-patch]').trigger('pointerenter');
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(true);
+    // New measurements without this patch (and without the pointer leaving it).
+    useColorChartStore().measurements = {};
+    await flushPromises();
+    expect(wrapper.find('[data-testid="patch-loupe"]').exists()).toBe(false);
   });
 
   it('switches to the gray tiles with the tonal ranges and the result, and back to colors', async () => {
@@ -433,12 +483,11 @@ describe('PreviewTab', () => {
     expect(
       wrapper.get('[data-testid="preview-view"] [data-option="grays"]').attributes('aria-checked'),
     ).toBe('true');
-    // The neutral patches in the tiles of the colors, with the same legend (here without a target:
-    // the correction was not fitted with the active set).
+    // The neutral patches in the tiles of the colors (here without a target: the correction was not
+    // fitted with the active set).
     expect(
       wrapper.get('[data-testid="gray-tiles"] [data-patch]').findAll('[data-stripe]'),
     ).toHaveLength(2);
-    expect(wrapper.text()).toContain('Jedes Feld: Kamera, korrigiert');
     expect(wrapper.get('[data-testid="zone-changes"]').text()).toContain('Schatten');
     expect(wrapper.get('[data-testid="preview-summary"]').text()).toContain('Ø Abweichung');
     expect(wrapper.find('[data-testid="preview-side-empty"]').exists()).toBe(false);
@@ -476,13 +525,35 @@ describe('PreviewTab', () => {
     expect(wrapper.get('[data-testid="preview-side-empty"]').text()).toContain('Farbkarten');
   });
 
-  it('leaves the column empty without a correction, in both views: the image says what is missing', async () => {
+  it('shows without a correction the targets of the active set, in both views, the rest empty', async () => {
     const wrapper = mount(PreviewTab);
     expect(wrapper.get('[data-testid="preview-no-model"]').text()).toContain(
       'Noch keine Korrektur',
     );
+    // Without a set there is nothing to show yet.
+    expect(wrapper.find('[data-testid="color-tiles"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="preview-side-empty"]').exists()).toBe(false);
+
+    await useReferenceStore().importChosen(
+      chosenFile('mein.json', dummyReferenceJson('Mein Satz')),
+    );
+    await flushPromises();
+    const empty = (selector: string) =>
+      new Set(
+        wrapper
+          .get(selector)
+          .findAll('[data-stripe]')
+          .filter((stripe) => stripe.classes('stripe-empty'))
+          .map((stripe) => stripe.attributes('data-stripe')),
+      );
+    expect(empty('[data-testid="color-tiles"]')).toEqual(new Set(['camera', 'corrected']));
+    expect(wrapper.find('[data-testid="worst-patches"]').exists()).toBe(false);
+    // The loupe says what is missing.
+    await wrapper.get('[data-testid="color-tiles"] [data-patch]').trigger('pointerenter');
+    expect(wrapper.get('[data-testid="patch-loupe"]').text()).toContain('Noch nicht gemessen');
+
     await wrapper.get('[data-testid="preview-view"] [data-option="grays"]').trigger('click');
+    expect(empty('[data-testid="gray-tiles"]')).toEqual(new Set(['camera', 'corrected']));
     expect(wrapper.find('[data-testid="preview-side-empty"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="zone-changes"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="preview-summary"]').exists()).toBe(false);

@@ -12,8 +12,11 @@
   "viewColors": "Colors",
   "viewGrays": "Grays",
   "emptyNoCards": "This view needs measured color cards.",
-  "tilesLegend": "Each patch: target, camera, corrected (from left to right).",
-  "tilesLegendNoTarget": "Each patch: camera, corrected (from left to right).",
+  "loupe": {
+    "title": "Patch {id}",
+    "target": "Target",
+    "deviation": "ΔE {value}"
+  },
   "worstTitle": "Largest deviation",
   "zonesCaption": "What the correction changes in a neutral gray, per tonal range",
   "pointsLegend": "Points on the 0–100 scale. Light: + brighter, − darker; R, G, B: + color stronger, − weaker.",
