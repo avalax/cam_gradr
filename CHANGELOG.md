@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/avalax/cam_gradr/compare/cam-gradr-v2.2.0...cam-gradr-v2.3.0) (2026-12-02)
+
+
+### Features
+
+* **ui:** loupe for the patches of the preview, target in the middle, targets without a correction ([#133](https://github.com/avalax/cam_gradr/issues/133)) ([5bac87d](https://github.com/avalax/cam_gradr/commit/5bac87d41ebdcd01f071a23e3d9397f83f142169))
+
 ## [2.2.0](https://github.com/avalax/cam_gradr/compare/cam-gradr-v2.1.0...cam-gradr-v2.2.0) (2026-11-13)
 
 
