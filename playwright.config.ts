@@ -13,8 +13,10 @@ export default defineConfig({
   // The README picture has its own configuration (playwright.readme.config.ts).
   testIgnore: '**/readme/**',
   fullyParallel: true,
-  // Two browsers in parallel strain small machines and CI runners; fewer workers keep the tests stable.
-  workers: isCi ? 2 : 4,
+  // Two browsers in parallel strain small machines and CI runners, Chrome all the more with WebGL in
+  // software rendering. With four workers the journeys locally took up to 56 s instead of 35 s and
+  // ran into the time limit, while the whole run was not faster.
+  workers: 2,
   expect: { timeout: 10_000 },
   forbidOnly: isCi,
   retries: isCi ? 1 : 0,

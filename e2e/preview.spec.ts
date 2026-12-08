@@ -61,6 +61,10 @@ test.describe('Preview', () => {
   test('The preview corrects the image of the color cards, the live image and a new still', async ({
     app,
   }, testInfo) => {
+    // A long journey (gray and color cards, calculation, then the preview in software rendering):
+    // with all tests in parallel on a busy machine the calculation alone can need most of the usual
+    // time limit.
+    test.slow();
     // The original visibly deviates from the target, otherwise the test would not be meaningful.
     const original = codes(cameraCode(dummyLab(RIGHT_PATCH)));
     const target = codes(labToSrgb(dummyLab(RIGHT_PATCH)));
