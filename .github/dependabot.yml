@@ -10,6 +10,9 @@ updates:
     # Packages whose major versions only work together come in one pull request; one at a time,
     # each fails on the peer dependencies of the others.
     groups:
+      commitlint:
+        patterns:
+          - '@commitlint/*'
       stylelint:
         patterns:
           - 'stylelint'
