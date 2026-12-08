@@ -75,6 +75,15 @@
     "vitest": "^5.0.5",
     "vue-tsc": "^3.4.0"
   },
+  "overrides": {
+    "js-beautify": {
+      "editorconfig": "^4.0.3",
+      "glob": "^14.0.9"
+    },
+    "micromark-extension-math": {
+      "katex": "^0.18.2"
+    }
+  },
   "lint-staged": {
     "*.{ts,vue,js}": [
       "eslint --max-warnings 0 --fix",
