@@ -7,6 +7,13 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # Packages whose major versions only work together come in one pull request; one at a time,
+    # each fails on the peer dependencies of the others.
+    groups:
+      stylelint:
+        patterns:
+          - 'stylelint'
+          - 'stylelint-config-*'
   - package-ecosystem: github-actions
     directory: /
     schedule:
