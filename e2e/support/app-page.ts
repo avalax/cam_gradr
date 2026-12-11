@@ -80,6 +80,11 @@ export class AppPage {
     return this.page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   }
 
+  // How far the page reaches beyond the right edge of the window (0 or less: it fits).
+  async pageOverflowRight(): Promise<number> {
+    return this.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  }
+
   // Opens the preview and turns the camera on if it is off, so that there is a live image.
   async openPreviewWithImage(): Promise<void> {
     await this.openTab('Vorschau');

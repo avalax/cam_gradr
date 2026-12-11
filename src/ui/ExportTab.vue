@@ -135,8 +135,11 @@ function download(current: ColorModel): void {
   <!-- On the grid of the other tabs: the LUT where their image is (as wide as the image), the
        project where their side column and their text column are (together at least 32 rem, and the
        gap of 1.5 rem between them). On a wide but short window both stay together and the project
-       takes the free room up to the right edge, as the text column on the other tabs. -->
-  <section class="grid gap-3 lg:grid-cols-[minmax(0,max-content)_minmax(33.5rem,1fr)]">
+       takes the free room up to the right edge, as the text column on the other tabs. On a narrow
+       window LUT and project stack in one column as wide as the tab: without that column the grid
+       would take the width of the invisible copy of the image below, which is as wide as the image
+       would be on one screen, and reach beyond the window. -->
+  <section class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,max-content)_minmax(33.5rem,1fr)]">
     <!-- Invisible, under the LUT card: gives the export the height of the preview and the width of
          its image. -->
     <div
