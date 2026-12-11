@@ -52,7 +52,9 @@ async function onFile(event: Event): Promise<void> {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <!-- The checkboxes stand beside the buttons where the line has room for them: on a narrow window
+       the project card lies beside a short image and would otherwise be taller than the preview. -->
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
     <label class="flex items-start gap-2 text-xs text-zinc-600">
       <input
         type="checkbox"

@@ -68,6 +68,12 @@ test.describe('Layout', () => {
     const panel = await app.page.getByRole('tabpanel').boundingBox();
     expect(Math.abs(rightOf(projectCard) - rightOf(panel))).toBeLessThanOrEqual(1);
 
+    // At the narrowest window with columns side by side the image is short; the export still keeps
+    // its height (the narrow LUT card leaves out its description, the project card puts its
+    // checkboxes beside the buttons).
+    await app.page.setViewportSize({ width: 1024, height: 1100 });
+    await app.expectEqualFrames();
+
     // On a narrow window the columns stack, and no tab reaches beyond the window: the export neither,
     // although its invisible copy of the image is as wide as the image would be on one screen.
     await app.page.setViewportSize({ width: 800, height: 1100 });

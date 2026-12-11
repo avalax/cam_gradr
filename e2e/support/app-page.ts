@@ -75,6 +75,16 @@ export class AppPage {
     return Math.round(box?.height ?? 0);
   }
 
+  // The frame around the tabs is equally high on every tab, within a pixel; the preview ends open.
+  async expectEqualFrames(): Promise<void> {
+    await this.openTab('Vorschau');
+    const frame = await this.panelHeight();
+    for (const tab of ['Graukarten', 'Farbkarten', 'Export', 'Vorschau'] as const) {
+      await this.openTab(tab);
+      expect(Math.abs((await this.panelHeight()) - frame), tab).toBeLessThanOrEqual(1);
+    }
+  }
+
   // How far the page reaches below the window (0 or less: it fits).
   async pageOverflow(): Promise<number> {
     return this.page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
