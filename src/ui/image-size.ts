@@ -32,6 +32,11 @@ export const IMAGE_BLOCK =
 export const IMAGE_ROW =
   'relative grid grid-cols-[minmax(0,1fr)_var(--side-column)] items-stretch gap-x-3';
 
+// At most as wide as the image column of IMAGE_ROW (the row less its side column and the gap), for
+// what lies under the row but belongs to the image. It lies outside the row, because the popups of
+// the side column take the height of the row.
+export const IMAGE_COLUMN_MAX_WIDTH = 'max-w-[calc(100%_-_var(--side-column)_-_0.75rem)]';
+
 // The band above the image: its corners follow the edge of the dark surface.
 export const IMAGE_BAND = 'rounded-t dark:rounded-t-[7px]';
 

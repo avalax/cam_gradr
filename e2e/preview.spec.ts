@@ -98,13 +98,14 @@ test.describe('Preview', () => {
     await expect(app.page.getByTestId('patch-loupe')).toBeHidden();
 
     // The frame around the tabs keeps the height of the preview on every tab: the card tabs keep the
-    // room of its look bar free under their image, the export copies the preview.
-    const frame = await app.panelHeight();
-    for (const tab of ['Graukarten', 'Farbkarten', 'Export'] as const) {
-      await app.openTab(tab);
-      expect(Math.abs((await app.panelHeight()) - frame), tab).toBeLessThanOrEqual(1);
-    }
-    await app.openTab('Vorschau');
+    // room of its look bar free under their image, the export copies the preview. Also at the
+    // narrowest window with columns side by side, where the look bar takes two lines under the short
+    // image and the export has little room.
+    await app.expectEqualFrames();
+    const viewport = app.page.viewportSize();
+    await app.page.setViewportSize({ width: 1024, height: 1100 });
+    await app.expectEqualFrames();
+    await app.page.setViewportSize(viewport ?? { width: 1280, height: 1100 });
 
     await app.startCamera();
     // On some machines Firefox runs without WebGL2 and then uses the software rendering.

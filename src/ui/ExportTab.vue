@@ -153,16 +153,24 @@ function download(current: ColorModel): void {
       <LookBar v-if="previewArea.shown" />
     </div>
     <!-- Without color correction you see what you would get: same layout, but grayed out. Its own
-         content does not widen the column (inline size containment): the copy above sets it. -->
+         content does not widen the column (as a container of its width it has inline size
+         containment): the copy above sets it. A narrow card (under 30 rem, windows up to about
+         1110 px) lies beside a short image: it leaves out the description, which the hints of the
+         sizes sum up, so that it is not taller than the preview. -->
     <article
-      class="col-start-1 row-start-1 flex min-w-0 flex-col gap-2 rounded-lg border p-3 [contain:inline-size]"
+      class="@container/lut col-start-1 row-start-1 flex min-w-0 flex-col gap-2 rounded-lg border p-3"
       :class="
         model === null ? 'border-dashed border-zinc-300 bg-zinc-100' : 'border-zinc-300 bg-zinc-50'
       "
       aria-labelledby="lut-heading"
     >
       <h2 id="lut-heading" class="text-sm font-semibold">{{ t('export.lut.heading') }}</h2>
-      <I18nT keypath="export.lut.description" tag="p" scope="global" class="text-xs text-zinc-600">
+      <I18nT
+        keypath="export.lut.description"
+        tag="p"
+        scope="global"
+        class="text-xs text-zinc-600 @max-[30rem]/lut:hidden"
+      >
         <template #file><code>.cube</code></template>
       </I18nT>
       <p v-if="model === null" class="text-xs text-zinc-700" data-testid="export-no-model">
@@ -176,12 +184,17 @@ function download(current: ColorModel): void {
            width and height; they never make the card taller. With a correction the box starts from
            a basis of 6 rem rather than only a minimum height: where it gets no more than that
            (narrow windows), Chrome otherwise measures the container units against a height of 0 and
-           the slices shrink to dots. Without one, the gray stand-ins only take the room that is
-           left, so that the card with its notice is not taller than it needs to be (and are left out
-           where that is too little, see style.css). -->
+           the slices shrink to dots. In a narrow card basis and minimum are 3 rem, so that the card
+           fits beside the short image there. Without one, the gray stand-ins only take the room that
+           is left, so that the card with its notice is not taller than it needs to be (and are left
+           out where that is too little, see style.css). -->
       <div
         class="[container-type:size]"
-        :class="model === null ? 'min-h-0 flex-1' : 'min-h-24 flex-[1_1_6rem]'"
+        :class="
+          model === null
+            ? 'min-h-0 flex-1'
+            : 'min-h-24 flex-[1_1_6rem] @max-[30rem]/lut:min-h-12 @max-[30rem]/lut:basis-12'
+        "
       >
         <LutSlices
           class="one-row:w-[min(100cqw,calc(400cqh_+_1.5rem))] two-rows:w-[min(100cqw,calc(200cqh_+_0.5rem))] cramped:hidden"

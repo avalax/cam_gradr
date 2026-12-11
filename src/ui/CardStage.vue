@@ -21,7 +21,13 @@ import type { ChartLayout, Corners } from '../chart/types';
 
 import { CAMERA_SWITCH_ID, focusById } from './focus';
 import { TRASH_PATH } from './icons';
-import { IMAGE_BAND, IMAGE_BLOCK, IMAGE_ROW, imageWidth as widthFor } from './image-size';
+import {
+  IMAGE_BAND,
+  IMAGE_BLOCK,
+  IMAGE_COLUMN_MAX_WIDTH,
+  IMAGE_ROW,
+  imageWidth as widthFor,
+} from './image-size';
 import ImageCornerButton from './ImageCornerButton.vue';
 import ImageMessages from './ImageMessages.vue';
 import LookBar from './LookBar.vue';
@@ -428,10 +434,12 @@ watch(actual, (next, previous) => {
   </div>
   <!-- While the preview shows its image with the look bar under it, the card tabs keep that room
        free under their image (an invisible copy of the bar, as wide as the bar of the preview), so
-       that the frame around the tabs is equally high on every tab, as the export does. -->
+       that the frame around the tabs is equally high on every tab, as the export does. The copy is
+       at most as wide as the image above it: under a narrow image the bar of the preview takes two
+       lines, and so must the copy. -->
   <div
     v-if="previewArea.shown"
-    class="invisible min-w-0 max-w-full dark:border-x dark:px-2.5"
+    :class="['invisible min-w-0 dark:border-x dark:px-2.5', IMAGE_COLUMN_MAX_WIDTH]"
     :style="{ width: imageWidth }"
     aria-hidden="true"
     data-testid="look-bar-room"
