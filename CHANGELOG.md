@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.1](https://github.com/avalax/cam_gradr/compare/cam-gradr-v2.3.0...cam-gradr-v2.3.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ui:** keep the export inside a narrow window ([#161](https://github.com/avalax/cam_gradr/issues/161)) ([b8dd1c0](https://github.com/avalax/cam_gradr/commit/b8dd1c0c4e09399ae37660e1eff4f8e5b6970f69))
+* **ui:** keep the frame equally high on every tab at 1024 px ([#163](https://github.com/avalax/cam_gradr/issues/163)) ([c4e1104](https://github.com/avalax/cam_gradr/commit/c4e11044974a173d7e286eb612548fbcb51c8a62))
+
 ## [2.3.0](https://github.com/avalax/cam_gradr/compare/cam-gradr-v2.2.0...cam-gradr-v2.3.0) (2026-12-02)
 
 
