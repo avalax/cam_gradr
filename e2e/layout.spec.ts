@@ -67,6 +67,14 @@ test.describe('Layout', () => {
     expect(Math.abs((projectCard?.x ?? 0) - (grayColumn?.x ?? -1))).toBeLessThanOrEqual(1);
     const panel = await app.page.getByRole('tabpanel').boundingBox();
     expect(Math.abs(rightOf(projectCard) - rightOf(panel))).toBeLessThanOrEqual(1);
+
+    // On a narrow window the columns stack, and no tab reaches beyond the window: the export neither,
+    // although its invisible copy of the image is as wide as the image would be on one screen.
+    await app.page.setViewportSize({ width: 800, height: 1100 });
+    for (const tab of ['Graukarten', 'Farbkarten', 'Vorschau', 'Export'] as const) {
+      await app.openTab(tab);
+      expect(await app.pageOverflowRight(), tab).toBeLessThanOrEqual(0);
+    }
   });
 
   test('The image keeps its size while the camera starts and captures, and fits on one screen', async ({
