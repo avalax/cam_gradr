@@ -41,11 +41,12 @@ const STYLES = {
     off: 'border-zinc-400 bg-surface text-zinc-800 enabled:hover:bg-zinc-200',
   },
   // The chosen card has a border of 2 px; the others have 1 px and a margin of 1 px, so that the cards
-  // keep their size. The group is a size container, so that all cards put their detail beside or
-  // below the label together; stacked, they keep less room at the sides, so that a hint such as „für
-  // ältere Geräte“ stays on one line. The content starts at the top of every card.
+  // keep their size. The cards share the width equally, however many there are. The group is a size
+  // container, so that all cards put their detail beside or below the label together; stacked, they
+  // keep less room at the sides, so that a hint such as „für ältere Geräte“ stays on one line. The
+  // content starts at the top of every card.
   cards: {
-    group: '@container grid grid-cols-3 gap-2',
+    group: '@container grid auto-cols-fr grid-flow-col gap-2',
     option:
       'flex flex-col rounded-lg px-2 py-1.5 text-left leading-snug disabled:opacity-50 @md:px-3',
     on: 'border-2 border-zinc-800 bg-surface',
